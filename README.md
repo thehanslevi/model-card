@@ -6,9 +6,9 @@ A Python tool that scores AI vendors against a seven-dimension governance rubric
 
 ## Overview
 
-The tool reads AI vendor records from an Airtable table, scores each against a seven-dimension governance rubric using Claude (a current Anthropic model), and writes structured risk assessments — per-dimension scores, an overall score, a risk tier, a summary, and a recommended action — back to the row. A run over ten vendors takes about two to three minutes.
+The tool reads AI vendor records from an Airtable table, scores each against a seven-dimension governance rubric using Claude (a current Anthropic model), and writes structured risk assessments (per-dimension scores, an overall score, a risk tier, a summary, and a recommended action) back to the row. A run over ten vendors takes about two to three minutes.
 
-It addresses a common gap in AI adoption. Organizations now evaluate AI vendors across a wider set of risk surfaces than traditional procurement covers — data handling, model transparency, fairness, agentic behavior, regulatory posture — but most teams do this ad hoc, with inconsistent depth between reviewers and across vendors. This tool produces consistent, defensible first-pass assessments that a human reviewer can ratify or override.
+It addresses a common gap in AI adoption. Organizations now evaluate AI vendors across a wider set of risk surfaces than traditional procurement covers (data handling, model transparency, fairness, agentic behavior, regulatory posture), but most teams do this ad hoc, with inconsistent depth between reviewers and across vendors. This tool produces consistent, defensible first-pass assessments that a human reviewer can ratify or override.
 
 ## How it works
 
@@ -23,23 +23,23 @@ The pipeline:
 7. Parse the response defensively, stripping any stray markdown fences before `json.loads`.
 8. Write the parsed result back to the row and set its status to `Scored`.
 
-Each vendor is wrapped in its own `try`/`except`. A failure on one row — a malformed response, a transient network error — marks that row's status as `Error`, logs the cause, and continues to the next vendor rather than aborting the run. Authentication errors are the one exception: a bad API key fails for every vendor, so the loop exits early rather than continuing.
+Each vendor is wrapped in its own `try`/`except`. A failure on one row (a malformed response, a transient network error) marks that row's status as `Error`, logs the cause, and continues to the next vendor rather than aborting the run. Authentication errors are the one exception: a bad API key fails for every vendor, so the loop exits early rather than continuing.
 
 ## The rubric
 
 Each vendor is scored against seven dimensions:
 
-1. **Data Handling & Privacy** — training on customer data, data lineage, retention and deletion controls, PII handling.
-2. **Security Posture** — SOC 2 Type II, ISO 27001, breach history, AI-specific controls such as prompt injection and output exfiltration.
-3. **Model Transparency & Explainability** — model or system card availability, documented limitations, red-team evaluation, disaggregated performance results.
-4. **Bias, Fairness & Harm** — bias testing, contestability, affected-population analysis, harm-reporting pathways.
-5. **Vendor Stability & Lock-in** — company maturity, data portability, exit terms.
-6. **Regulatory & Compliance Alignment** — EU AI Act posture, NIST AI RMF alignment, ISO 42001, sector-specific rules.
-7. **Agentic Autonomy & Oversight** — degree of autonomous action, human-in-the-loop controls, action logging.
+1. **Data Handling & Privacy:** training on customer data, data lineage, retention and deletion controls, PII handling.
+2. **Security Posture:** SOC 2 Type II, ISO 27001, breach history, AI-specific controls such as prompt injection and output exfiltration.
+3. **Model Transparency & Explainability:** model or system card availability, documented limitations, red-team evaluation, disaggregated performance results.
+4. **Bias, Fairness & Harm:** bias testing, contestability, affected-population analysis, harm-reporting pathways.
+5. **Vendor Stability & Lock-in:** company maturity, data portability, exit terms.
+6. **Regulatory & Compliance Alignment:** EU AI Act posture, NIST AI RMF alignment, ISO 42001, sector-specific rules.
+7. **Agentic Autonomy & Oversight:** degree of autonomous action, human-in-the-loop controls, action logging.
 
 Each dimension is scored from 1 to 5 against anchored level descriptions specific to that dimension. The overall score is the mean of the seven, rounded to one decimal place. Risk tier follows from the overall score: 4.0 and above is Low Risk, 2.5 to 3.9 is Moderate Risk, below 2.5 is High Risk.
 
-The rubric reflects AI governance standards current as of May 2026 — the EU AI Act, the NIST AI Risk Management Framework, and ISO/IEC 42001. The full rubric text, including the anchor descriptions for each level, lives in the `RUBRIC` constant at the top of `main.py`.
+The rubric reflects AI governance standards current as of May 2026: the EU AI Act, the NIST AI Risk Management Framework, and ISO/IEC 42001. The full rubric text, including the anchor descriptions for each level, lives in the `RUBRIC` constant at the top of `main.py`.
 
 ## Engineering notes
 
